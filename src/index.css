@@ -417,13 +417,17 @@ a {
 
 .answer-pill {
   display: inline-flex;
-  margin: 0 0 16px;
+  margin: 0 0 20px;
   padding: 8px 12px;
   border-radius: 12px;
   background: rgba(15, 107, 92, 0.1);
   color: var(--brand);
   font-weight: 800;
   font-size: 14px;
+}
+
+.detail-panel .btn {
+  margin-top: 4px;
 }
 
 .reveal-box {

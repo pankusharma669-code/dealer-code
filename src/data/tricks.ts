@@ -91,7 +91,7 @@ export const TRICKS: TrickCard[] = [
     trick:
       "Socho: Meerut ke parade ground pe ek sipahi calendar uthata hai — page pe likha hai 10 MAY. Woh page phaad ke chillata hai '1857!'. Calendar + Meerut + 10 May ek hi scene mein chipak jaayega.",
     remember: "Meerut → 10 May calendar tear → 1857",
-    emojiCue: "📅",
+    emojiCue: "🔥",
   },
   {
     id: "h2",

@@ -24,10 +24,16 @@ function shuffle<T>(arr: T[]): T[] {
 }
 
 function makeOptions(card: TrickCard): string[] {
-  const distractors = TRICKS.filter((t) => t.id !== card.id)
-    .map((t) => t.answer)
-    .filter((a, i, all) => all.indexOf(a) === i && a !== card.answer);
-  return shuffle([card.answer, ...shuffle(distractors).slice(0, 3)]);
+  const sameCat = TRICKS.filter(
+    (t) => t.id !== card.id && t.category === card.category,
+  ).map((t) => t.answer);
+  const others = TRICKS.filter(
+    (t) => t.id !== card.id && t.category !== card.category,
+  ).map((t) => t.answer);
+  const pool = [...sameCat, ...others].filter(
+    (a, i, all) => all.indexOf(a) === i && a !== card.answer,
+  );
+  return shuffle([card.answer, ...pool.slice(0, 3)]);
 }
 
 export default function App() {
