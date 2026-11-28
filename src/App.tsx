@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   CATEGORY_META,
   DAILY_TIP,
@@ -12,7 +12,24 @@ import {
 
 type Tab = "home" | "explore" | "quiz" | "methods";
 
+type BeforeInstallPromptEvent = Event & {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
+};
+
 const ALL_CATEGORIES = Object.keys(CATEGORY_META) as Category[];
+
+function isStandalone(): boolean {
+  return (
+    window.matchMedia("(display-mode: standalone)").matches ||
+    ("standalone" in navigator &&
+      Boolean((navigator as Navigator & { standalone?: boolean }).standalone))
+  );
+}
+
+function isIos(): boolean {
+  return /iphone|ipad|ipod/i.test(navigator.userAgent);
+}
 
 function shuffle<T>(arr: T[]): T[] {
   const copy = [...arr];
@@ -41,6 +58,30 @@ export default function App() {
   const [category, setCategory] = useState<Category | "all">("all");
   const [selected, setSelected] = useState<TrickCard | null>(null);
   const [revealed, setRevealed] = useState(false);
+  const [installed, setInstalled] = useState(false);
+  const [showIosHelp, setShowIosHelp] = useState(false);
+  const deferredPrompt = useRef<BeforeInstallPromptEvent | null>(null);
+  const [canInstall, setCanInstall] = useState(false);
+
+  useEffect(() => {
+    setInstalled(isStandalone());
+    const onBip = (e: Event) => {
+      e.preventDefault();
+      deferredPrompt.current = e as BeforeInstallPromptEvent;
+      setCanInstall(true);
+    };
+    const onInstalled = () => {
+      setInstalled(true);
+      setCanInstall(false);
+      deferredPrompt.current = null;
+    };
+    window.addEventListener("beforeinstallprompt", onBip);
+    window.addEventListener("appinstalled", onInstalled);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", onBip);
+      window.removeEventListener("appinstalled", onInstalled);
+    };
+  }, []);
 
   const filtered = useMemo(() => {
     if (category === "all") return TRICKS;
@@ -55,6 +96,24 @@ export default function App() {
   const goTab = (next: Tab) => {
     setSelected(null);
     setTab(next);
+  };
+
+  const installOnPhone = async () => {
+    if (deferredPrompt.current) {
+      await deferredPrompt.current.prompt();
+      const choice = await deferredPrompt.current.userChoice;
+      if (choice.outcome === "accepted") {
+        setInstalled(true);
+        setCanInstall(false);
+      }
+      deferredPrompt.current = null;
+      return;
+    }
+    if (isIos()) {
+      setShowIosHelp(true);
+      return;
+    }
+    setShowIosHelp(true);
   };
 
   return (
@@ -89,6 +148,11 @@ export default function App() {
                   onExplore={() => goTab("explore")}
                   onQuiz={() => goTab("quiz")}
                   onOpen={openTrick}
+                  installed={installed}
+                  canInstall={canInstall || isIos()}
+                  onInstall={installOnPhone}
+                  showIosHelp={showIosHelp}
+                  onCloseIosHelp={() => setShowIosHelp(false)}
                 />
               )}
               {tab === "explore" && (
@@ -166,10 +230,20 @@ function Home({
   onExplore,
   onQuiz,
   onOpen,
+  installed,
+  canInstall,
+  onInstall,
+  showIosHelp,
+  onCloseIosHelp,
 }: {
   onExplore: () => void;
   onQuiz: () => void;
   onOpen: (card: TrickCard) => void;
+  installed: boolean;
+  canInstall: boolean;
+  onInstall: () => void;
+  showIosHelp: boolean;
+  onCloseIosHelp: () => void;
 }) {
   const featured = TRICKS.slice(0, 3);
 
@@ -207,6 +281,11 @@ function Home({
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.24, duration: 0.4 }}
         >
+          {!installed && (
+            <button type="button" className="btn btn-accent" onClick={onInstall}>
+              Phone pe Install
+            </button>
+          )}
           <button type="button" className="btn btn-primary" onClick={onExplore}>
             Tricks dekho
           </button>
@@ -214,7 +293,34 @@ function Home({
             Quiz khelo
           </button>
         </motion.div>
+        {!installed && canInstall && (
+          <p className="install-hint">
+            Home screen pe icon lagaao — WhatsApp jaisa khulega.
+          </p>
+        )}
+        {installed && (
+          <p className="install-hint done">Phone pe install ho chuka hai ✓</p>
+        )}
       </section>
+
+      {showIosHelp && (
+        <div className="install-sheet" role="dialog" aria-label="Install help">
+          <h3>Phone pe install kaise karein</h3>
+          <ol>
+            <li>
+              <strong>iPhone:</strong> Safari Share (□↑) →{" "}
+              <em>Add to Home Screen</em>
+            </li>
+            <li>
+              <strong>Android:</strong> Chrome menu (⋮) →{" "}
+              <em>Install app</em> / <em>Add to Home screen</em>
+            </li>
+          </ol>
+          <button type="button" className="btn btn-primary" onClick={onCloseIosHelp}>
+            Samajh gaya
+          </button>
+        </div>
+      )}
 
       <div className="tip-banner">
         <div className="label">Aaj ka memory rule</div>

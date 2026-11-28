@@ -236,10 +236,56 @@ a {
   box-shadow: 0 10px 24px rgba(15, 107, 92, 0.28);
 }
 
+.btn-accent {
+  background: var(--accent);
+  color: #3a1a0d;
+  box-shadow: 0 10px 24px rgba(255, 138, 91, 0.35);
+}
+
 .btn-ghost {
   background: rgba(255, 255, 255, 0.7);
   color: var(--ink);
   border: 1px solid var(--line);
+}
+
+.install-hint {
+  position: relative;
+  z-index: 1;
+  margin: 12px 0 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.install-hint.done {
+  color: var(--brand);
+}
+
+.install-sheet {
+  margin-top: 14px;
+  padding: 18px 16px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+
+.install-sheet h3 {
+  margin: 0 0 10px;
+  font-family: var(--font-display);
+  font-size: 20px;
+}
+
+.install-sheet ol {
+  margin: 0 0 14px;
+  padding-left: 18px;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.install-sheet li + li {
+  margin-top: 8px;
 }
 
 .section {
