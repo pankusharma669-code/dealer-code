@@ -1,19 +1,22 @@
 # YaadLab
 
-Mobile-first GK memory lab — stories, rhymes, acronyms, and visual hooks so facts stick.
+Mobile GK memory lab — stories, rhymes, acronyms, and visual hooks so facts stick.
 
-## Run
+## Live app (permanent)
+
+After GitHub Pages is on: **https://pankusharma669-code.github.io/dealer-code/**
+
+Phone pe open karke **Install / Add to Home Screen**.
+
+## Run locally
 
 ```bash
 npm install
 npm run dev
 ```
 
-Phone pe best: Chrome/Safari se open karke **Add to Home Screen**.
+## Build
 
-## Features
-
-- Trick vault by category (History, Geography, Science, Polity, Sports, India)
-- Unlockable memory tricks
-- Speed quiz with hints
-- 6 memory methods explained
+```bash
+npm run build
+```
